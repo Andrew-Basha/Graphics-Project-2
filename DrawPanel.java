@@ -24,7 +24,9 @@ class DrawPanel extends JPanel implements MouseListener {
     }
 
     boolean[][] selectedCards = new boolean[3][3];
-    Rectangle button = new Rectangle(130, 450, 100, 40);
+    Rectangle button1 = new Rectangle(60, 450, 100, 40);
+    Rectangle button2 = new Rectangle(200, 450, 100, 40);
+    int shuffles = 2;
 
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -37,8 +39,13 @@ class DrawPanel extends JPanel implements MouseListener {
                 }
             }
         }
-        g.drawRect(button.x, button.y, button.width, button.height);
-        g.drawString("Reset", 165, 475);
+        g.drawRect(button1.x, button1.y, button1.width, button1.height);
+        g.drawRect(button2.x, button2.y, button2.width, button2.height);
+        g.drawString("Reset", 95, 475);
+        if (!isMovePossible()) {
+            shuffles = 0;
+        }
+        g.drawString("Shuffle(" + shuffles + ")", 225, 475);
         g.drawString("There are " + deck.getDeck().size() + " cards in the deck",350, 250);
         if (!deck.getDeck().isEmpty()) {
             try {
@@ -120,17 +127,14 @@ class DrawPanel extends JPanel implements MouseListener {
         for (int i = 0; i < array.length; i++) {
             for (int j = 0; j < array[i].length; j++) {
                 for (int k = 0; k < suits.length; k++) {
-                    if (cardGrid[i][j].getValue().equals(suits[k])) {
+                    if (cardGrid[i][j].getValue().equals(suits[k])/*the mistake*/ && selectedCards[i][j]/**/) {
                         matches++;
-                        suits[k] = null;
+                        suits[k] = "0";
                     }
                 }
             }
         }
-        if (matches == 3) {
-            return true;
-        }
-        return false;
+        return matches == 3;
     }
 
     public boolean isMovePossible() {
@@ -150,9 +154,24 @@ class DrawPanel extends JPanel implements MouseListener {
 
     public void mousePressed(MouseEvent e) {
         Point p = e.getPoint();
-        if (button.contains(p)) {
+        if (button1.contains(p)) {
             deck = new Deck();
             deck.shuffleDeck();
+            for (int x = 0; x < 3; x++) {
+                for (int y = 0; y < 3; y++) {
+                    cardGrid[x][y] = deck.drawCard();
+                }
+            }
+            shuffles = 2;
+        }
+        if (button2.contains(p) && shuffles > 0) {
+            for (int x = 0; x < 3; x++) {
+                for (int y = 0; y < 3; y++) {
+                    deck.placeOnDeck(cardGrid[x][y]);
+                }
+            }
+            deck.shuffleDeck();
+            shuffles--;
             for (int x = 0; x < 3; x++) {
                 for (int y = 0; y < 3; y++) {
                     cardGrid[x][y] = deck.drawCard();

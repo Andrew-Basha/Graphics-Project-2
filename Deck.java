@@ -47,6 +47,11 @@ public class Deck {
         deck.remove(0);
         return card;
     }
+
+    public void placeOnDeck(Card card) {
+        deck.add(card);
+    }
+
     public Card topCard() {
         return deck.get(0);
     }
